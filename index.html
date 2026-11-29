@@ -8,107 +8,138 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- SheetJS for In-Browser Processing -->
+  <!-- SheetJS for Browser-Based Excel Processing -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
   <style>
     body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    .badge-not-in-books { background-color: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; }
-    .badge-not-in-2b { background-color: #FFE4E6; color: #9F1239; border: 1px solid #FDA4AF; }
-    .badge-reversal { background-color: #F3E8FF; color: #6B21A8; border: 1px solid #D8B4FE; }
+    .badge-not-in-2b { background-color: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+    .badge-not-in-1st { background-color: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; }
     .badge-mismatch { background-color: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
-    .badge-matched { background-color: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
   </style>
 </head>
 <body class="bg-slate-50 min-h-screen text-slate-800">
 
   <!-- TOP HEADER -->
   <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center gap-3">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row justify-between items-center gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-blue-500/20 border border-blue-400 flex items-center justify-center text-blue-300 font-bold">
+        <div class="w-9 h-9 rounded-lg bg-indigo-500/20 border border-indigo-400 flex items-center justify-center text-indigo-300 font-bold">
           <i class="fa-solid fa-scale-balanced"></i>
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight">GST Reconciliation Agent</h1>
-          <p class="text-[11px] text-slate-400">GSTR-2B ⟷ Tally Books Discrepancy Finder (Auto-Detect Enabled)</p>
+          <p class="text-[11px] text-slate-400">5-Column Match: Legal Name / Party Name, Taxable Value, IGST, CGST, SGST</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="loadSampleDemo()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold px-3.5 py-1.5 rounded-lg text-xs shadow transition flex items-center gap-1.5">
-          <i class="fa-solid fa-wand-magic-sparkles"></i> Load October 2026 Sample Data
-        </button>
-        <button id="downloadBtn" onclick="exportExcelReport()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3.5 py-1.5 rounded-lg text-xs shadow transition flex items-center gap-1.5">
-          <i class="fa-solid fa-file-excel"></i> Download Excel Report
+        <button onclick="downloadBothTemplates()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-1.5 rounded-lg text-xs shadow transition flex items-center gap-2">
+          <i class="fa-solid fa-file-excel"></i> Data Input (Download 2 Templates)
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
 
-    <!-- UPLOAD & CONFIG CARD -->
+    <!-- STEP 1: DATA INPUT TEMPLATES CARD -->
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-          <i class="fa-solid fa-cloud-arrow-up text-indigo-600"></i> Upload Both Files (Any Order - System Auto-Detects)
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs">1</span>
+            Data Input (Download Excel Templates)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Click below to download the 2 blank Excel files. Fill your data into them and save locally.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="downloadBothTemplates()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition flex items-center gap-2">
+            <i class="fa-solid fa-download"></i> Data Input (Download Both Templates)
+          </button>
+        </div>
+      </div>
+
+      <!-- Column preview cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+        <!-- 1st Excel Structure -->
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-blue-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-table text-blue-600"></i> 1st Excel (GSTR / Invoices)
+            </span>
+            <button onclick="downloadTemplate(1)" class="text-[11px] text-blue-700 hover:text-blue-900 font-semibold underline flex items-center gap-1">
+              <i class="fa-solid fa-arrow-down-to-bracket"></i> Download Template 1
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="bg-white px-2 py-0.5 rounded border border-slate-200 text-[11px] text-slate-600 font-mono">Invoice Date</span>
+            <span class="bg-white px-2 py-0.5 rounded border border-slate-200 text-[11px] text-slate-600 font-mono">Invoice Number</span>
+            <span class="bg-blue-100 px-2 py-0.5 rounded border border-blue-300 text-[11px] text-blue-900 font-mono font-semibold">Legal Name</span>
+            <span class="bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300 text-[11px] text-emerald-900 font-mono font-semibold">Taxable Value</span>
+            <span class="bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300 text-[11px] text-emerald-900 font-mono font-semibold">IGST</span>
+            <span class="bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300 text-[11px] text-emerald-900 font-mono font-semibold">CGST</span>
+            <span class="bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300 text-[11px] text-emerald-900 font-mono font-semibold">SGST</span>
+          </div>
+        </div>
+
+        <!-- 2nd Excel Structure -->
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-table text-emerald-600"></i> 2nd Excel (Tally / Books)
+            </span>
+            <button onclick="downloadTemplate(2)" class="text-[11px] text-emerald-700 hover:text-emerald-900 font-semibold underline flex items-center gap-1">
+              <i class="fa-solid fa-arrow-down-to-bracket"></i> Download Template 2
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="bg-white px-2 py-0.5 rounded border border-slate-200 text-[11px] text-slate-600 font-mono">Voucher Date</span>
+            <span class="bg-white px-2 py-0.5 rounded border border-slate-200 text-[11px] text-slate-600 font-mono">Voucher No.</span>
+            <span class="bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300 text-[11px] text-emerald-900 font-mono font-semibold">Party Name</span>
+            <span class="bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300 text-[11px] text-emerald-900 font-mono font-semibold">Taxable Value</span>
+            <span class="bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300 text-[11px] text-emerald-900 font-mono font-semibold">IGST</span>
+            <span class="bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300 text-[11px] text-emerald-900 font-mono font-semibold">CGST</span>
+            <span class="bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300 text-[11px] text-emerald-900 font-mono font-semibold">SGST</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: UPLOAD & RUN CARD -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs">2</span>
+          Upload Filled Files & Run Reconciliation
         </h2>
-        <span class="text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-          <i class="fa-solid fa-magic mr-1"></i> Smart File & Tax Head Detection Active
-        </span>
+        <button onclick="loadSampleDemo()" class="text-xs text-amber-700 hover:text-amber-800 font-semibold bg-amber-50 hover:bg-amber-100 px-3 py-1 rounded-lg border border-amber-200 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Try Sample Demo
+        </button>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Box 1: File A -->
-        <div class="border border-slate-200 hover:border-indigo-400 rounded-lg p-3 bg-slate-50/50">
-          <label class="block text-xs font-bold text-slate-700 mb-1">
-            <i class="fa-solid fa-file-invoice text-blue-600 mr-1"></i> File A: GSTR-2B or Tally Ledger
+        <!-- Box 1 -->
+        <div class="border border-slate-200 hover:border-indigo-400 rounded-lg p-3.5 bg-slate-50/50 transition">
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">
+            <i class="fa-solid fa-file-invoice text-blue-600 mr-1"></i> Select 1st Excel File (GSTR / Invoices)
           </label>
-          <input type="file" id="fileInputA" accept=".csv, .xlsx, .xls" class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+          <input type="file" id="fileInput1" accept=".xlsx, .xls, .csv" class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
         </div>
 
-        <!-- Box 2: File B -->
-        <div class="border border-slate-200 hover:border-indigo-400 rounded-lg p-3 bg-slate-50/50">
-          <label class="block text-xs font-bold text-slate-700 mb-1">
-            <i class="fa-solid fa-book text-amber-600 mr-1"></i> File B: GSTR-2B or Tally Ledger
+        <!-- Box 2 -->
+        <div class="border border-slate-200 hover:border-indigo-400 rounded-lg p-3.5 bg-slate-50/50 transition">
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">
+            <i class="fa-solid fa-book text-emerald-600 mr-1"></i> Select 2nd Excel File (Tally / Books)
           </label>
-          <input type="file" id="fileInputB" accept=".csv, .xlsx, .xls" class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100 cursor-pointer">
+          <input type="file" id="fileInput2" accept=".xlsx, .xls, .csv" class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer">
         </div>
       </div>
 
-      <!-- Controls Row -->
-      <div class="mt-4 pt-3 border-t border-slate-100 flex flex-col md:flex-row items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-700">
-          <span class="font-bold text-slate-900">Tax Head:</span>
-          <label class="inline-flex items-center gap-1.5 cursor-pointer">
-            <input type="radio" name="taxMode" value="auto" checked class="text-indigo-600">
-            <span class="text-indigo-700 font-bold">Auto-Detect</span>
-          </label>
-          <label class="inline-flex items-center gap-1.5 cursor-pointer">
-            <input type="radio" name="taxMode" value="cgst" class="text-indigo-600">
-            <span>CGST (Central)</span>
-          </label>
-          <label class="inline-flex items-center gap-1.5 cursor-pointer">
-            <input type="radio" name="taxMode" value="sgst" class="text-indigo-600">
-            <span>SGST (State)</span>
-          </label>
-          <label class="inline-flex items-center gap-1.5 cursor-pointer">
-            <input type="radio" name="taxMode" value="igst" class="text-indigo-600">
-            <span>IGST (Inter-State)</span>
-          </label>
-          <label class="inline-flex items-center gap-1.5 cursor-pointer">
-            <input type="radio" name="taxMode" value="cgst_sgst" class="text-indigo-600">
-            <span>CGST + SGST</span>
-          </label>
-          <label class="inline-flex items-center gap-1.5 cursor-pointer">
-            <input type="radio" name="taxMode" value="total" class="text-indigo-600">
-            <span>Total Tax</span>
-          </label>
-
-          <span id="detectedBadge" class="hidden text-[11px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-semibold border border-indigo-200"></span>
-        </div>
-
-        <button onclick="processUploadedFiles()" id="reconcileBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2 rounded-lg text-xs shadow transition flex items-center gap-2">
-          <i class="fa-solid fa-bolt"></i> Run Reconciliation
+      <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+        <span class="text-xs text-slate-500">
+          <i class="fa-solid fa-circle-info text-indigo-500 mr-1"></i> Matches: Legal Name ⟷ Party Name, Taxable Value, IGST, CGST, SGST (Sorted by Taxable Value).
+        </span>
+        <button onclick="processFiles()" id="runBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-lg text-xs shadow transition flex items-center gap-2">
+          <i class="fa-solid fa-play"></i> Run Reconciliation
         </button>
       </div>
     </div>
@@ -116,60 +147,70 @@
     <!-- LOADING SPINNER -->
     <div id="loadingBox" class="hidden text-center py-8">
       <div class="inline-block animate-spin rounded-full h-8 w-8 border-3 border-indigo-600 border-t-transparent"></div>
-      <p class="mt-2 text-xs font-semibold text-slate-600">Detecting file formats and reconciling records...</p>
+      <p class="mt-2 text-xs font-semibold text-slate-600">Sorting by Taxable Value and matching 5 columns...</p>
     </div>
 
     <!-- RESULTS SECTION -->
     <div id="resultsSection" class="hidden space-y-4">
 
       <!-- SUMMARY BAR -->
-      <div class="bg-slate-900 text-white p-4 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="bg-slate-900 text-white p-4 rounded-xl flex flex-wrap items-center justify-between gap-4 text-xs">
         <div class="flex items-center gap-6">
           <div>
-            <span class="text-slate-400 block text-[10px] uppercase">Total Discrepancies</span>
+            <span class="text-slate-400 block text-[10px] uppercase font-semibold">1st Sheet Rows</span>
+            <span id="statSheet1Rows" class="text-base font-bold text-blue-400">0</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px] uppercase font-semibold">2nd Sheet Rows</span>
+            <span id="statSheet2Rows" class="text-base font-bold text-emerald-400">0</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px] uppercase font-semibold">Matched Rows (Hidden)</span>
+            <span id="statMatchedRows" class="text-base font-bold text-slate-300">0</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px] uppercase font-semibold">Total Discrepancies</span>
             <span id="statDiscCount" class="text-base font-bold text-amber-400">0</span>
-          </div>
-          <div>
-            <span class="text-slate-400 block text-[10px] uppercase">Net Tax Difference</span>
-            <span id="statNetDiff" class="text-base font-bold text-rose-400">₹ 0.00</span>
-          </div>
-          <div>
-            <span class="text-slate-400 block text-[10px] uppercase">Matched Entries (OK)</span>
-            <span id="statMatchedCount" class="text-base font-bold text-emerald-400">0</span>
           </div>
         </div>
 
-        <!-- Table Filters -->
-        <div class="flex items-center gap-4">
-          <label class="inline-flex items-center gap-1.5 text-xs text-slate-200 cursor-pointer">
-            <input type="checkbox" id="onlyDiffCheckbox" checked onchange="renderTable()" class="rounded text-indigo-600 focus:ring-0">
-            <span>Show Only Discrepancies (Diff ≠ 0)</span>
-          </label>
+        <div class="flex items-center gap-3">
           <div class="relative w-56">
-            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-slate-400 text-xs"></i>
-            <input type="text" id="searchInput" oninput="renderTable()" placeholder="Search Company or Invoice..." class="w-full pl-8 pr-3 py-1 text-xs rounded bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:outline-none focus:border-indigo-400">
+            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-slate-400 text-xs"></i>
+            <input type="text" id="searchInput" oninput="renderTable()" placeholder="Search Name, Inv No, Reason..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:outline-none focus:border-indigo-400">
           </div>
+          <button onclick="exportResultExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition flex items-center gap-1.5">
+            <i class="fa-solid fa-file-excel"></i> Download Result Excel
+          </button>
         </div>
       </div>
 
-      <!-- MAIN DISCREPANCY TABLE -->
+      <!-- DISCREPANCY TABLE -->
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">
+            <i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1.5"></i> Unmatched Discrepancy Records (Difference ≠ 0)
+          </h3>
+          <span class="text-[11px] text-slate-500">Only unmatched rows are shown as requested</span>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead class="bg-slate-100 text-slate-700 uppercase font-bold text-[11px] border-b border-slate-200">
               <tr>
                 <th class="py-2.5 px-3 w-10 text-center">#</th>
-                <th class="py-2.5 px-3">Company Name</th>
-                <th class="py-2.5 px-3">Invoice / Voucher No</th>
+                <th class="py-2.5 px-3">Source</th>
                 <th class="py-2.5 px-3">Date</th>
-                <th class="py-2.5 px-3 text-right">Tax in 2B (₹)</th>
-                <th class="py-2.5 px-3 text-right">Tax in Books (₹)</th>
-                <th class="py-2.5 px-3 text-right">Difference (₹)</th>
+                <th class="py-2.5 px-3">Invoice / Voucher No</th>
+                <th class="py-2.5 px-3">Party / Legal Name</th>
+                <th class="py-2.5 px-3 text-right">Taxable Value (₹)</th>
+                <th class="py-2.5 px-3 text-right">IGST (₹)</th>
+                <th class="py-2.5 px-3 text-right">CGST (₹)</th>
+                <th class="py-2.5 px-3 text-right">SGST (₹)</th>
                 <th class="py-2.5 px-3">Reason / Remarks</th>
               </tr>
             </thead>
-            <tbody id="discrepancyTableBody" class="divide-y divide-slate-100">
-              <!-- Dynamically Populated -->
+            <tbody id="resultTableBody" class="divide-y divide-slate-100">
+              <!-- Dynamically populated -->
             </tbody>
           </table>
         </div>
@@ -187,443 +228,226 @@
       return '₹ ' + num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     };
 
-    const KNOWN_BANK_ALIASES = {
-      'THE HONGKONG AND SHANGHAI BANKING CORPORATION': 'HSBC',
-      'THE HONGKONG AND SHANGHAI BANKING CORPORATION LTD': 'HSBC',
-      'HONGKONG AND SHANGHAI BANKING CORPORATION': 'HSBC',
-      'HSBC BANK': 'HSBC',
-      'CREDIT CARD HSBC BANK': 'HSBC',
-      'CREDIT CARD HSBC': 'HSBC',
-      'HDFC BANK LIMITED': 'HDFC',
-      'HDFC BANK': 'HDFC',
-      'ICICI BANK LIMITED': 'ICICI',
-      'ICICI BANK': 'ICICI',
-      'STATE BANK OF INDIA': 'SBI',
-      'PUNJAB NATIONAL BANK': 'PNB',
-      'AXIS BANK LIMITED': 'AXIS',
-      'AXIS BANK': 'AXIS',
-      'KOTAK MAHINDRA BANK LIMITED': 'KOTAK',
-      'KOTAK MAHINDRA BANK': 'KOTAK',
-      'BANK OF BARODA': 'BOB'
-    };
-
-    function normalizePartyName(name) {
-      if (!name || typeof name !== 'string') return '';
-      let s = name.toUpperCase().trim();
-      for (const [k, v] of Object.entries(KNOWN_BANK_ALIASES)) {
-        if (s.includes(k)) return v;
+    // 1. Download Blank Templates
+    function downloadTemplate(num) {
+      if (num === 1) {
+        const wb1 = XLSX.utils.book_new();
+        const ws1_data = [
+          ["Invoice Date", "Invoice Number", "Legal Name", "Taxable Value", "IGST", "CGST", "SGST"]
+        ];
+        const ws1 = XLSX.utils.aoa_to_sheet(ws1_data);
+        XLSX.utils.book_append_sheet(wb1, ws1, "GSTR_Data");
+        XLSX.writeFile(wb1, "1st_Excel_GSTR_Template.xlsx");
+      } else {
+        const wb2 = XLSX.utils.book_new();
+        const ws2_data = [
+          ["Voucher Date", "Voucher No.", "Party Name", "Taxable Value", "IGST", "CGST", "SGST"]
+        ];
+        const ws2 = XLSX.utils.aoa_to_sheet(ws2_data);
+        XLSX.utils.book_append_sheet(wb2, ws2, "Tally_Data");
+        XLSX.writeFile(wb2, "2nd_Excel_Tally_Template.xlsx");
       }
-      s = s.replace(/^(M\/S\.?|MS\.?|MR\.?|MRS\.?|SH\.?|SHRI\.?)\s+/gi, '');
-      s = s.replace(/[\-\–]\s*(PUNJAB|PB|HARYANA|HRY|DELHI|DL|CHANDIGARH|CHD|MOHALI)\b/gi, '');
-      s = s.replace(/\((PUNJAB|PB|HARYANA|HRY|DELHI|DL|CHANDIGARH|CHD|MOHALI)\)/gi, '');
-      
-      const terms = [
-        /\bPRIVATE\s+LIMITED\b/gi, /\bPVT\.?\s*LTD\.?\b/gi, /\bLIMITED\b/gi, /\bLTD\.?\b/gi,
-        /\bLLP\b/gi, /\bINC\.?\b/gi, /\bCORP\.?\b/gi, /\bCORPORATION\b/gi, /\bCO\.?\b/gi,
-        /\bSERVICES\b/gi, /\bSOLUTIONS\b/gi, /\bENTERPRISES\b/gi, /\bTRADERS\b/gi
-      ];
-      for (const t of terms) s = s.replace(t, '');
-      s = s.replace(/[^A-Z0-9\s]/g, ' ');
-      return s.replace(/\s+/g, ' ').trim();
     }
 
-    function cleanInvoiceNo(inv) {
-      if (!inv || typeof inv !== 'string') return '';
-      let s = inv.toUpperCase().replace(/[^A-Z0-9]/g, '');
-      // Strip common ERP prefixes like FB on FBADS...
-      if (s.startsWith('FBADS')) s = s.substring(2);
-      return s;
+    function downloadBothTemplates() {
+      downloadTemplate(1);
+      setTimeout(() => {
+        downloadTemplate(2);
+      }, 400);
     }
 
-    // Inspects a workbook to determine if it is GSTR-2B or Tally
-    function identifyWorkbookType(wb) {
-      for (const sheet of wb.SheetNames) {
-        const sLower = sheet.toLowerCase();
-        if (sLower === 'b2b' || (sLower.startsWith('b2b') && !sLower.includes('cdnr'))) return 'GSTR2B';
-      }
-
-      for (const sheet of wb.SheetNames) {
-        const ws = wb.Sheets[sheet];
-        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-        for (let i = 0; i < Math.min(rows.length, 30); i++) {
-          const str = rows[i].map(c => String(c).toLowerCase()).join(' ');
-          if (str.includes('gstin of supplier') || (str.includes('gstin') && str.includes('trade'))) return 'GSTR2B';
-          if (str.includes('input cgst') || str.includes('input sgst') || str.includes('input igst')) return 'TALLY';
-          if (str.includes('particular') && (str.includes('debit') || str.includes('vch') || str.includes('credit'))) return 'TALLY';
-        }
-      }
-      return 'UNKNOWN';
+    // Helper: clean number
+    function cleanNum(val) {
+      if (val === null || val === undefined || val === '') return 0.0;
+      if (typeof val === 'number') return Math.round(val * 100) / 100;
+      const s = String(val).replace(/,/g, '').trim();
+      const n = parseFloat(s);
+      return isNaN(n) ? 0.0 : Math.round(n * 100) / 100;
     }
 
-    function autoDetectTaxModeFromWorkbook(wb) {
-      let allText = wb.SheetNames.join(' ').toLowerCase();
-      for (const sheet of wb.SheetNames) {
-        const ws = wb.Sheets[sheet];
-        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-        for (let i = 0; i < Math.min(rows.length, 20); i++) {
-          allText += ' ' + rows[i].map(c => String(c).toLowerCase()).join(' ');
-        }
-      }
-      if (allText.includes('input cgst') || allText.includes('cgst 9%') || (allText.includes('cgst') && !allText.includes('sgst') && !allText.includes('igst'))) return 'cgst';
-      if (allText.includes('input sgst') || allText.includes('sgst 9%') || (allText.includes('sgst') && !allText.includes('cgst') && !allText.includes('igst'))) return 'sgst';
-      if (allText.includes('input igst') || allText.includes('igst 18%') || (allText.includes('igst') && !allText.includes('cgst') && !allText.includes('sgst'))) return 'igst';
-      if (allText.includes('cgst') && allText.includes('sgst')) return 'cgst_sgst';
-      return 'igst';
+    function cleanStr(val) {
+      if (val === null || val === undefined) return '';
+      return String(val).trim();
     }
 
-    function parseGSTR2BFromWorkbook(wb, mode) {
-      let targetSheetName = null;
-      let targetRows = null;
-      let headerIdx = -1;
+    // Parse uploaded workbook
+    function parseExcelWorkbook(wb, isSheet1 = true) {
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      if (!rows || rows.length < 2) return [];
 
-      for (const sheet of wb.SheetNames) {
-        const sLower = sheet.toLowerCase();
-        if (sLower === 'b2b' || (sLower.startsWith('b2b') && !sLower.includes('cdnr'))) {
-          const ws = wb.Sheets[sheet];
-          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-          for (let i = 0; i < Math.min(rows.length, 30); i++) {
-            const rowStr = rows[i].map(c => String(c).toLowerCase()).join(' ');
-            if (rowStr.includes('gstin of supplier') || (rowStr.includes('gstin') && rowStr.includes('trade'))) {
-              targetSheetName = sheet;
-              targetRows = rows;
-              headerIdx = i;
-              break;
-            }
-          }
-        }
-        if (targetSheetName) break;
-      }
-
-      if (!targetSheetName) {
-        for (const sheet of wb.SheetNames) {
-          const ws = wb.Sheets[sheet];
-          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-          for (let i = 0; i < Math.min(rows.length, 40); i++) {
-            const rowStr = rows[i].map(c => String(c).toLowerCase()).join(' ');
-            if (rowStr.includes('gstin of supplier') || (rowStr.includes('gstin') && rowStr.includes('trade'))) {
-              targetSheetName = sheet;
-              targetRows = rows;
-              headerIdx = i;
-              break;
-            }
-          }
-          if (targetSheetName) break;
+      let headerIdx = 0;
+      for (let i = 0; i < Math.min(rows.length, 10); i++) {
+        const rowStr = rows[i].map(c => cleanStr(c).toLowerCase()).join(' ');
+        if ((rowStr.includes('taxable') || rowStr.includes('name')) && (rowStr.includes('igst') || rowStr.includes('cgst') || rowStr.includes('date'))) {
+          headerIdx = i;
+          break;
         }
       }
 
-      if (!targetSheetName || headerIdx === -1) {
-        throw new Error("Could not find GSTR-2B B2B table in file. Please ensure GSTR-2B file is uploaded.");
-      }
-
-      const rows = targetRows;
-      const records = [];
-
-      let gstinCol = 0, nameCol = 1, invCol = 2, dateCol = 4, igstCol = 9, cgstCol = 10, sgstCol = 11;
-
-      const hRow = rows[headerIdx].map(c => String(c).toLowerCase().trim());
-      hRow.forEach((c, idx) => {
-        if (c.includes('gstin')) gstinCol = idx;
-        if (c.includes('trade') || c.includes('legal name')) nameCol = idx;
-        if (c.includes('invoice number') || c.includes('invoice no')) invCol = idx;
-        if (c.includes('invoice date') || c.includes('date')) dateCol = idx;
-        if (c.includes('integrated tax') || c.includes('igst')) igstCol = idx;
-        if (c.includes('central tax') || c.includes('cgst')) cgstCol = idx;
-        if (c.includes('state') || c.includes('sgst')) sgstCol = idx;
-      });
-
-      if (headerIdx + 1 < rows.length) {
-        const subRow = rows[headerIdx + 1].map(c => String(c).toLowerCase().trim());
-        subRow.forEach((c, idx) => {
-          if (c.includes('invoice number') || c.includes('invoice no')) invCol = idx;
-          if (c.includes('invoice date')) dateCol = idx;
-          if (c.includes('integrated tax') || c.includes('igst')) igstCol = idx;
-          if (c.includes('central tax') || c.includes('cgst')) cgstCol = idx;
-          if (c.includes('state') || c.includes('sgst')) sgstCol = idx;
-        });
-      }
-
-      const parseNum = (v) => {
-        if (!v) return 0.0;
-        const n = parseFloat(String(v).replace(/,/g, '').trim());
-        return isNaN(n) ? 0.0 : n;
-      };
-
-      for (let i = headerIdx + 1; i < rows.length; i++) {
-        const r = rows[i];
-        if (!r || r.length < 5) continue;
-        const firstCell = String(r[gstinCol] || r[0] || '').trim();
-        if (['amendments', 'goods and services tax', 'table', 'summary'].some(t => firstCell.toLowerCase().includes(t))) break;
-        if (!firstCell) continue;
-        if (firstCell.length !== 15 && !(firstCell.length >= 2 && !isNaN(firstCell.substring(0, 2)))) continue;
-
-        const gstin = String(r[gstinCol] || '').trim();
-        const tradeName = String(r[nameCol] || '').trim();
-        const invNo = String(r[invCol] || '').trim();
-        const invDate = String(r[dateCol] || '').trim();
-
-        const igst = parseNum(r[igstCol]);
-        const cgst = parseNum(r[cgstCol]);
-        const sgst = parseNum(r[sgstCol]);
-
-        let targetTax = igst;
-        if (mode === 'cgst') targetTax = cgst;
-        else if (mode === 'sgst') targetTax = sgst;
-        else if (mode === 'igst') targetTax = igst;
-        else if (mode === 'cgst_sgst') targetTax = cgst + sgst;
-        else if (mode === 'total') targetTax = igst + cgst + sgst;
-
-        if (targetTax !== 0) {
-          records.push({
-            id: i,
-            gstin,
-            party_name: tradeName,
-            party_norm: normalizePartyName(tradeName),
-            invoice_no: invNo,
-            invoice_no_clean: cleanInvoiceNo(invNo),
-            date: invDate,
-            tax: Math.round(targetTax * 100) / 100
-          });
-        }
-      }
-      return records;
-    }
-
-    function parseTallyFromWorkbook(wb) {
-      let targetSheetName = null;
-      let targetRows = null;
-      let headerIdx = -1;
-
-      for (const sheet of wb.SheetNames) {
-        const ws = wb.Sheets[sheet];
-        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-        for (let i = 0; i < Math.min(rows.length, 30); i++) {
-          const rowStr = rows[i].map(c => String(c).toLowerCase()).join(' ');
-          if (rowStr.includes('particular') && (rowStr.includes('debit') || rowStr.includes('vch') || rowStr.includes('credit'))) {
-            targetSheetName = sheet;
-            targetRows = rows;
-            headerIdx = i;
-            break;
-          }
-        }
-        if (targetSheetName) break;
-      }
-
-      if (!targetSheetName || headerIdx === -1) {
-        targetRows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
-        for (let i = 0; i < Math.min(targetRows.length, 30); i++) {
-          const rowStr = targetRows[i].map(c => String(c).toLowerCase()).join(' ');
-          if (rowStr.includes('particular') || rowStr.includes('debit') || rowStr.includes('amount')) {
-            headerIdx = i;
-            break;
-          }
-        }
-      }
-
-      if (headerIdx === -1) throw new Error("Could not find Tally ledger header in file. Please ensure Tally file is uploaded.");
-
-      const rows = targetRows;
-      const header = rows[headerIdx].map(c => String(c).toLowerCase().trim());
+      const header = rows[headerIdx].map(c => cleanStr(c).toLowerCase());
       const colMap = {};
       header.forEach((h, idx) => {
-        if (h.includes('date')) colMap['date'] = idx;
-        else if (h.includes('particular')) colMap['particulars'] = idx;
-        else if (h.includes('vch type')) colMap['vch_type'] = idx;
-        else if (h.includes('vch no')) colMap['vch_no'] = idx;
-        else if (h.includes('debit')) colMap['debit'] = idx;
-        else if (h.includes('credit')) colMap['credit'] = idx;
+        if (h.includes('invoice date') || h.includes('voucher date') || h.includes('date')) {
+          if (colMap['date'] === undefined) colMap['date'] = idx;
+        } else if (h.includes('invoice number') || h.includes('voucher no') || h.includes('number') || h.includes('no.')) {
+          if (colMap['doc_no'] === undefined) colMap['doc_no'] = idx;
+        } else if (h.includes('legal name') || h.includes('party name') || h.includes('particular') || h.includes('name')) {
+          if (colMap['name'] === undefined) colMap['name'] = idx;
+        } else if (h.includes('taxable value') || h.includes('taxable') || h.includes('value')) {
+          if (colMap['taxable'] === undefined) colMap['taxable'] = idx;
+        } else if (h.includes('igst') || h.includes('integrated')) {
+          if (colMap['igst'] === undefined) colMap['igst'] = idx;
+        } else if (h.includes('cgst') || h.includes('central')) {
+          if (colMap['cgst'] === undefined) colMap['cgst'] = idx;
+        } else if (h.includes('sgst') || h.includes('state')) {
+          if (colMap['sgst'] === undefined) colMap['sgst'] = idx;
+        }
       });
 
       const records = [];
-      const parseNum = (v) => {
-        if (!v) return 0.0;
-        const n = parseFloat(String(v).replace(/,/g, '').trim());
-        return isNaN(n) ? 0.0 : n;
-      };
+      const sourceName = isSheet1 ? "1st Sheet (GSTR)" : "2nd Sheet (Tally)";
 
       for (let i = headerIdx + 1; i < rows.length; i++) {
         const r = rows[i];
-        if (!r || r.length < 3) continue;
-        const rowText = r.map(c => String(c).toLowerCase()).join(' ');
-        if (['opening balance', 'closing balance', 'grand total'].some(t => rowText.includes(t))) continue;
+        if (!r || r.length === 0) continue;
+        const rowText = r.map(c => cleanStr(c).toLowerCase()).join(' ');
+        if (['opening balance', 'closing balance', 'grand total', 'total'].some(t => rowText.includes(t))) continue;
 
-        const date = String(r[colMap['date'] !== undefined ? colMap['date'] : 0] || '').trim();
-        const pIdx = colMap['particulars'] !== undefined ? colMap['particulars'] : 1;
-        let party = String(r[pIdx] || '').trim();
-        if ((party === 'Dr' || party === 'Cr') && r[pIdx + 1]) {
-          party = String(r[pIdx + 1]).trim();
-        }
+        const name = cleanStr(colMap['name'] !== undefined ? r[colMap['name']] : r[2]);
+        if (!name) continue;
 
-        if (!party || party.toLowerCase() === 'total' || party.toLowerCase() === 'grand total') continue;
-
-        const vchType = String(r[colMap['vch_type'] !== undefined ? colMap['vch_type'] : 3] || '').trim();
-        const vchNo = String(r[colMap['vch_no'] !== undefined ? colMap['vch_no'] : 4] || '').trim();
-        const debit = parseNum(r[colMap['debit'] !== undefined ? colMap['debit'] : 5]);
-        const credit = parseNum(r[colMap['credit'] !== undefined ? colMap['credit'] : 6]);
-
-        const isCredit = (credit > 0 && debit === 0);
-        const taxAmount = isCredit ? -credit : debit;
+        const dateVal = cleanStr(colMap['date'] !== undefined ? r[colMap['date']] : r[0]);
+        const docNo = cleanStr(colMap['doc_no'] !== undefined ? r[colMap['doc_no']] : r[1]);
+        const taxable = cleanNum(colMap['taxable'] !== undefined ? r[colMap['taxable']] : r[3]);
+        const igst = cleanNum(colMap['igst'] !== undefined ? r[colMap['igst']] : r[4]);
+        const cgst = cleanNum(colMap['cgst'] !== undefined ? r[colMap['cgst']] : r[5]);
+        const sgst = cleanNum(colMap['sgst'] !== undefined ? r[colMap['sgst']] : r[6]);
 
         records.push({
-          id: i,
-          date: date.substring(0, 10),
-          party_name: party,
-          party_norm: normalizePartyName(party),
-          vch_type: vchType,
-          invoice_no: vchNo,
-          vch_no: vchNo,
-          invoice_no_clean: cleanInvoiceNo(vchNo),
-          vch_no_clean: cleanInvoiceNo(vchNo),
-          debit,
-          credit,
-          tax: taxAmount,
-          is_credit: isCredit
+          source: sourceName,
+          row_idx: i + 1,
+          date: dateVal.substring(0, 10),
+          doc_no: docNo,
+          name: name,
+          name_lower: name.toLowerCase().trim().replace(/\s+/g, ' '),
+          taxable: taxable,
+          igst: igst,
+          cgst: cgst,
+          sgst: sgst,
+          matched: false
         });
       }
+
       return records;
     }
 
-    function reconcileEntries(df2b, dfTally, tolerance = 1.0) {
-      const tallyUsed = new Set();
-      const matched2b = new Set();
-      const allRows = [];
+    // 5-Column Core Reconciliation Engine
+    function reconcileData(s1Data, s2Data, tolerance = 0.5) {
+      const totalS1 = s1Data.length;
+      const totalS2 = s2Data.length;
 
-      // Pass 1: Match by Invoice Number (Exact or Suffix) + Amount
-      df2b.forEach(r2 => {
-        const invClean = r2.invoice_no_clean;
-        if (!invClean) return;
-        for (let j = 0; j < dfTally.length; j++) {
-          if (tallyUsed.has(j) || dfTally[j].tax <= 0) continue;
-          const rt = dfTally[j];
-          const rtClean = rt.invoice_no_clean;
-          const isMatch = (invClean === rtClean) || (
-            invClean.length >= 6 && rtClean.length >= 6 && (
-              invClean.endsWith(rtClean) || rtClean.endsWith(invClean)
-            )
-          );
-          if (isMatch && Math.abs(r2.tax - rt.debit) <= tolerance) {
-            tallyUsed.add(j);
-            matched2b.add(r2.id);
-            allRows.push({
-              company: r2.party_name,
-              invoice_no: r2.invoice_no,
-              date: r2.date || rt.date,
-              tax_2b: r2.tax,
-              tax_books: rt.debit,
-              difference: 0,
-              reason: 'ok',
-              is_matched: true
-            });
+      // 1. Sort both sheets by Taxable Value ascending
+      s1Data.sort((a, b) => a.taxable - b.taxable);
+      s2Data.sort((a, b) => a.taxable - b.taxable);
+
+      // 2. Complete Match (Legal Name / Party Name, Taxable Value, IGST, CGST, SGST)
+      let matchedCount = 0;
+      for (let i = 0; i < s1Data.length; i++) {
+        const r1 = s1Data[i];
+        for (let j = 0; j < s2Data.length; j++) {
+          const r2 = s2Data[j];
+          if (r2.matched) continue;
+
+          const nameMatch = (r1.name_lower === r2.name_lower) ||
+            (r1.name_lower.length > 3 && (r1.name_lower.includes(r2.name_lower) || r2.name_lower.includes(r1.name_lower)));
+          const taxableMatch = Math.abs(r1.taxable - r2.taxable) <= tolerance;
+          const igstMatch = Math.abs(r1.igst - r2.igst) <= tolerance;
+          const cgstMatch = Math.abs(r1.cgst - r2.cgst) <= tolerance;
+          const sgstMatch = Math.abs(r1.sgst - r2.sgst) <= tolerance;
+
+          if (nameMatch && taxableMatch && igstMatch && cgstMatch && sgstMatch) {
+            r1.matched = true;
+            r2.matched = true;
+            matchedCount++;
             break;
           }
         }
-      });
+      }
 
-      // Pass 2: Match by Party + Amount ONLY IF (party, tax) is unique on both sides
-      const gCounts = {};
-      df2b.filter(r => !matched2b.has(r.id)).forEach(r => {
-        const key = `${r.party_norm}_${r.tax}`;
-        gCounts[key] = (gCounts[key] || 0) + 1;
-      });
-      const bCounts = {};
-      dfTally.filter((r, j) => !tallyUsed.has(j) && r.tax > 0).forEach(r => {
-        const key = `${r.party_norm}_${r.debit}`;
-        bCounts[key] = (bCounts[key] || 0) + 1;
-      });
+      // 3. Collect Unmatched records with reasons
+      const unmatchedResults = [];
 
-      df2b.forEach(r2 => {
-        if (matched2b.has(r2.id)) return;
-        const key = `${r2.party_norm}_${r2.tax}`;
-        if (gCounts[key] === 1 && bCounts[key] === 1) {
-          for (let j = 0; j < dfTally.length; j++) {
-            if (tallyUsed.has(j) || dfTally[j].tax <= 0) continue;
-            const rt = dfTally[j];
-            if (rt.party_norm === r2.party_norm && Math.abs(r2.tax - rt.debit) <= tolerance) {
-              tallyUsed.add(j);
-              matched2b.add(r2.id);
-              allRows.push({
-                company: r2.party_name,
-                invoice_no: r2.invoice_no || rt.vch_no,
-                date: r2.date || rt.date,
-                tax_2b: r2.tax,
-                tax_books: rt.debit,
-                difference: 0,
-                reason: 'ok',
-                is_matched: true
-              });
-              break;
-            }
-          }
+      // Unmatched in 1st Sheet against 2nd Sheet
+      s1Data.forEach(r1 => {
+        if (r1.matched) return; // matched rows are excluded
+
+        const candInS2 = s2Data.filter(r2 => (
+          r1.name_lower === r2.name_lower ||
+          (r1.name_lower.length > 3 && (r1.name_lower.includes(r2.name_lower) || r2.name_lower.includes(r1.name_lower)))
+        ));
+
+        let reason = "This is not in 2nd sheet";
+        if (candInS2.length > 0) {
+          const cand = candInS2[0];
+          reason = `Party name matched in 2nd sheet, but Taxable Value/Tax mismatch (2nd sheet has Taxable: ₹${cand.taxable}, IGST: ₹${cand.igst}, CGST: ₹${cand.cgst}, SGST: ₹${cand.sgst})`;
         }
+
+        unmatchedResults.push({
+          source: "1st Sheet (GSTR)",
+          date: r1.date,
+          doc_no: r1.doc_no,
+          name: r1.name,
+          taxable: r1.taxable,
+          igst: r1.igst,
+          cgst: r1.cgst,
+          sgst: r1.sgst,
+          reason: reason
+        });
       });
 
-      // Pass 3: Unmatched in GSTR-2B (Not Recorded in Books)
-      df2b.forEach(r2 => {
-        if (!matched2b.has(r2.id)) {
-          allRows.push({
-            company: r2.party_name,
-            invoice_no: r2.invoice_no,
-            date: r2.date,
-            tax_2b: r2.tax,
-            tax_books: 0,
-            difference: Math.round(r2.tax * 100) / 100,
-            reason: 'Not Recorded in Books',
-            is_matched: false
-          });
+      // Unmatched in 2nd Sheet against 1st Sheet
+      s2Data.forEach(r2 => {
+        if (r2.matched) return; // matched rows are excluded
+
+        const candInS1 = s1Data.filter(r1 => (
+          r2.name_lower === r1.name_lower ||
+          (r2.name_lower.length > 3 && (r2.name_lower.includes(r1.name_lower) || r1.name_lower.includes(r2.name_lower)))
+        ));
+
+        let reason = "This is not in 1st sheet";
+        if (candInS1.length > 0) {
+          const cand = candInS1[0];
+          reason = `Party name matched in 1st sheet, but Taxable Value/Tax mismatch (1st sheet has Taxable: ₹${cand.taxable}, IGST: ₹${cand.igst}, CGST: ₹${cand.cgst}, SGST: ₹${cand.sgst})`;
         }
-      });
 
-      // Pass 4: Unmatched in Books (Not Reflected in GSTR-2B or Credit Entry)
-      dfTally.forEach((rt, j) => {
-        if (!tallyUsed.has(j)) {
-          if (rt.is_credit) {
-            allRows.push({
-              company: rt.party_name,
-              invoice_no: rt.vch_no,
-              date: rt.date,
-              tax_2b: 0,
-              tax_books: -rt.credit,
-              difference: Math.round(rt.credit * 100) / 100,
-              reason: 'Credit / Adjustment in Books',
-              is_matched: false
-            });
-          } else {
-            allRows.push({
-              company: rt.party_name,
-              invoice_no: rt.vch_no,
-              date: rt.date,
-              tax_2b: 0,
-              tax_books: rt.debit,
-              difference: Math.round(-rt.debit * 100) / 100,
-              reason: 'Not Reflected in GSTR-2B',
-              is_matched: false
-            });
-          }
-        }
+        unmatchedResults.push({
+          source: "2nd Sheet (Tally)",
+          date: r2.date,
+          doc_no: r2.doc_no,
+          name: r2.name,
+          taxable: r2.taxable,
+          igst: r2.igst,
+          cgst: r2.cgst,
+          sgst: r2.sgst,
+          reason: reason
+        });
       });
-
-      allRows.sort((a, b) => {
-        if (a.is_matched !== b.is_matched) return a.is_matched ? 1 : -1;
-        return Math.abs(b.difference) - Math.abs(a.difference);
-      });
-
-      const discRows = allRows.filter(r => !r.is_matched);
-      const matchedRows = allRows.filter(r => r.is_matched);
-      const netDiff = allRows.reduce((sum, r) => sum + r.difference, 0);
 
       return {
-        all_rows: allRows,
-        discrepancies: discRows,
-        matched: matchedRows,
-        net_diff: Math.round(netDiff * 100) / 100
+        total_sheet1: totalS1,
+        total_sheet2: totalS2,
+        matched_count: matchedCount,
+        discrepancies: unmatchedResults
       };
     }
 
-    async function processUploadedFiles() {
-      const inputA = document.getElementById('fileInputA').files[0];
-      const inputB = document.getElementById('fileInputB').files[0];
+    async function processFiles() {
+      const file1 = document.getElementById('fileInput1').files[0];
+      const file2 = document.getElementById('fileInput2').files[0];
 
-      if (!inputA || !inputB) {
-        alert("Please select both files (GSTR-2B and Tally Ledger), or click 'Load October 2026 Sample Data'.");
+      if (!file1 || !file2) {
+        alert("Please select both 1st Excel File (GSTR) and 2nd Excel File (Tally), or try 'Sample Demo'.");
         return;
       }
 
@@ -631,132 +455,79 @@
       document.getElementById('resultsSection').classList.add('hidden');
 
       try {
-        let userMode = document.querySelector('input[name="taxMode"]:checked').value;
-        const bufferA = await inputA.arrayBuffer();
-        const bufferB = await inputB.arrayBuffer();
+        const buf1 = await file1.arrayBuffer();
+        const buf2 = await file2.arrayBuffer();
 
-        const wbA = XLSX.read(bufferA, { type: 'array' });
-        const wbB = XLSX.read(bufferB, { type: 'array' });
+        const wb1 = XLSX.read(buf1, { type: 'array' });
+        const wb2 = XLSX.read(buf2, { type: 'array' });
 
-        const typeA = identifyWorkbookType(wbA);
-        const typeB = identifyWorkbookType(wbB);
+        const s1Rows = parseExcelWorkbook(wb1, true);
+        const s2Rows = parseExcelWorkbook(wb2, false);
 
-        let wbGSTR2B = null;
-        let wbTally = null;
-
-        if (typeA === 'GSTR2B' && typeB === 'TALLY') {
-          wbGSTR2B = wbA;
-          wbTally = wbB;
-        } else if (typeA === 'TALLY' && typeB === 'GSTR2B') {
-          wbGSTR2B = wbB;
-          wbTally = wbA;
-        } else if (typeA === 'GSTR2B') {
-          wbGSTR2B = wbA;
-          wbTally = wbB;
-        } else if (typeB === 'GSTR2B') {
-          wbGSTR2B = wbB;
-          wbTally = wbA;
-        } else {
-          wbGSTR2B = wbA;
-          wbTally = wbB;
+        if (s1Rows.length === 0 && s2Rows.length === 0) {
+          throw new Error("No data rows found in the uploaded files. Please ensure you filled rows below the header.");
         }
 
-        // Auto-detect mode if selected
-        let effectiveMode = userMode;
-        if (userMode === 'auto') {
-          effectiveMode = autoDetectTaxModeFromWorkbook(wbTally);
-        }
-
-        const badge = document.getElementById('detectedBadge');
-        badge.innerText = `Active Mode: ${effectiveMode.toUpperCase()}` + (userMode === 'auto' ? ' (Auto-Detected)' : '');
-        badge.classList.remove('hidden');
-
-        let df2b, dfTally;
-        try {
-          df2b = parseGSTR2BFromWorkbook(wbGSTR2B, effectiveMode);
-          dfTally = parseTallyFromWorkbook(wbTally);
-        } catch (innerErr) {
-          // Attempt swap if initial guess failed
-          df2b = parseGSTR2BFromWorkbook(wbTally, effectiveMode);
-          dfTally = parseTallyFromWorkbook(wbGSTR2B);
-        }
-
-        const results = reconcileEntries(df2b, dfTally);
+        const results = reconcileData(s1Rows, s2Rows);
         globalResults = results;
         displayResults(results);
       } catch (err) {
-        alert("Error while reconciling files: " + err.message);
+        alert("Error while reconciling: " + err.message);
         console.error(err);
       } finally {
         document.getElementById('loadingBox').classList.add('hidden');
       }
     }
 
-    async function loadSampleDemo() {
+    function loadSampleDemo() {
       document.getElementById('loadingBox').classList.remove('hidden');
       document.getElementById('resultsSection').classList.add('hidden');
 
-      try {
-        let userMode = document.querySelector('input[name="taxMode"]:checked').value;
-        const [res2b, resTally] = await Promise.all([
-          fetch('sample_data/gstr2b_oct_2026.csv').then(r => r.text()),
-          fetch('sample_data/tally_oct_2026.csv').then(r => r.text())
-        ]);
+      setTimeout(() => {
+        const sample1 = [
+          { source: "1st Sheet (GSTR)", date: "2026-10-01", doc_no: "INV-001", name: "ABC Solutions", name_lower: "abc solutions", taxable: 10000, igst: 1800, cgst: 0, sgst: 0, matched: false },
+          { source: "1st Sheet (GSTR)", date: "2026-10-02", doc_no: "INV-002", name: "XYZ Enterprises", name_lower: "xyz enterprises", taxable: 5000, igst: 0, cgst: 450, sgst: 450, matched: false },
+          { source: "1st Sheet (GSTR)", date: "2026-10-03", doc_no: "INV-003", name: "PQR Ltd", name_lower: "pqr ltd", taxable: 20000, igst: 3600, cgst: 0, sgst: 0, matched: false },
+          { source: "1st Sheet (GSTR)", date: "2026-10-04", doc_no: "INV-004", name: "LMN Infotech", name_lower: "lmn infotech", taxable: 8000, igst: 1440, cgst: 0, sgst: 0, matched: false }
+        ];
 
-        const wb2b = XLSX.read(res2b, { type: 'string' });
-        const wbTally = XLSX.read(resTally, { type: 'string' });
+        const sample2 = [
+          { source: "2nd Sheet (Tally)", date: "2026-10-01", doc_no: "VCH-101", name: "abc solutions", name_lower: "abc solutions", taxable: 10000, igst: 1800, cgst: 0, sgst: 0, matched: false },
+          { source: "2nd Sheet (Tally)", date: "2026-10-02", doc_no: "VCH-102", name: "xyz enterprises", name_lower: "xyz enterprises", taxable: 5000, igst: 0, cgst: 450, sgst: 450, matched: false },
+          { source: "2nd Sheet (Tally)", date: "2026-10-03", doc_no: "VCH-103", name: "pqr ltd", name_lower: "pqr ltd", taxable: 20000, igst: 2000, cgst: 0, sgst: 0, matched: false },
+          { source: "2nd Sheet (Tally)", date: "2026-10-05", doc_no: "VCH-105", name: "JKL Trading", name_lower: "jkl trading", taxable: 15000, igst: 2700, cgst: 0, sgst: 0, matched: false }
+        ];
 
-        let effectiveMode = userMode;
-        if (userMode === 'auto') {
-          effectiveMode = autoDetectTaxModeFromWorkbook(wbTally);
-        }
-
-        const badge = document.getElementById('detectedBadge');
-        badge.innerText = `Active Mode: ${effectiveMode.toUpperCase()}` + (userMode === 'auto' ? ' (Auto-Detected)' : '');
-        badge.classList.remove('hidden');
-
-        const df2b = parseGSTR2BFromWorkbook(wb2b, effectiveMode);
-        const dfTally = parseTallyFromWorkbook(wbTally);
-
-        const results = reconcileEntries(df2b, dfTally);
+        const results = reconcileData(sample1, sample2);
         globalResults = results;
         displayResults(results);
-      } catch (err) {
-        alert("Failed to load sample data: " + err.message);
-        console.error(err);
-      } finally {
         document.getElementById('loadingBox').classList.add('hidden');
-      }
+      }, 300);
     }
 
     function displayResults(res) {
       document.getElementById('resultsSection').classList.remove('hidden');
-      document.getElementById('downloadBtn').classList.remove('hidden');
-
+      document.getElementById('statSheet1Rows').innerText = res.total_sheet1;
+      document.getElementById('statSheet2Rows').innerText = res.total_sheet2;
+      document.getElementById('statMatchedRows').innerText = res.matched_count;
       document.getElementById('statDiscCount').innerText = res.discrepancies.length;
-      document.getElementById('statNetDiff').innerText = formatCurrency(res.net_diff);
-      document.getElementById('statMatchedCount').innerText = res.matched.length;
 
       renderTable();
     }
 
     function renderTable() {
       if (!globalResults) return;
-      const tbody = document.getElementById('discrepancyTableBody');
+      const tbody = document.getElementById('resultTableBody');
       tbody.innerHTML = '';
 
-      const onlyDiff = document.getElementById('onlyDiffCheckbox').checked;
       const query = document.getElementById('searchInput').value.toLowerCase().trim();
-
-      const sourceList = onlyDiff ? globalResults.discrepancies : globalResults.all_rows;
-
-      const filtered = sourceList.filter(r => {
-        const text = (r.company + ' ' + (r.invoice_no || '') + ' ' + r.reason).toLowerCase();
+      const filtered = globalResults.discrepancies.filter(r => {
+        const text = (r.source + ' ' + r.name + ' ' + r.doc_no + ' ' + r.reason).toLowerCase();
         return !query || text.includes(query);
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-6 text-slate-400 font-medium">No records match the current filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="text-center py-6 text-slate-400 font-medium">No unmatched records found. All rows matched!</td></tr>`;
         return;
       }
 
@@ -764,23 +535,26 @@
         const tr = document.createElement('tr');
         tr.className = "hover:bg-slate-50 transition";
 
-        let badgeClass = 'badge-matched';
-        if (r.reason === 'Not Recorded in Books') badgeClass = 'badge-not-in-books';
-        else if (r.reason === 'Not Reflected in GSTR-2B') badgeClass = 'badge-not-in-2b';
-        else if (r.reason.includes('Credit') || r.reason.includes('Adjustment')) badgeClass = 'badge-reversal';
+        let badgeClass = 'badge-mismatch';
+        if (r.reason.includes('not in 2nd sheet')) badgeClass = 'badge-not-in-2b';
+        else if (r.reason.includes('not in 1st sheet')) badgeClass = 'badge-not-in-1st';
+
+        const sourceBadge = r.source.includes('1st') 
+          ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">1st Sheet</span>' 
+          : '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">2nd Sheet</span>';
 
         tr.innerHTML = `
           <td class="py-2.5 px-3 text-center text-slate-400 font-mono text-[11px]">${idx + 1}</td>
-          <td class="py-2.5 px-3 font-semibold text-slate-900">${r.company}</td>
-          <td class="py-2.5 px-3 font-mono text-[11px] text-slate-600">${r.invoice_no || '---'}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${sourceBadge}</td>
           <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap text-[11px]">${r.date || '---'}</td>
-          <td class="py-2.5 px-3 text-right font-medium text-blue-700">${r.tax_2b ? formatCurrency(r.tax_2b) : '---'}</td>
-          <td class="py-2.5 px-3 text-right font-medium text-slate-700">${r.tax_books ? formatCurrency(r.tax_books) : '---'}</td>
-          <td class="py-2.5 px-3 text-right font-bold ${r.difference !== 0 ? (r.difference > 0 ? 'text-blue-600' : 'text-rose-600') : 'text-emerald-600'}">
-            ${r.difference !== 0 ? formatCurrency(r.difference) : '0.00'}
-          </td>
-          <td class="py-2.5 px-3 whitespace-nowrap">
-            <span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold ${badgeClass}">
+          <td class="py-2.5 px-3 font-mono text-[11px] text-slate-700">${r.doc_no || '---'}</td>
+          <td class="py-2.5 px-3 font-semibold text-slate-900">${r.name}</td>
+          <td class="py-2.5 px-3 text-right font-medium text-slate-900">${formatCurrency(r.taxable)}</td>
+          <td class="py-2.5 px-3 text-right font-medium text-slate-700">${r.igst > 0 ? formatCurrency(r.igst) : '---'}</td>
+          <td class="py-2.5 px-3 text-right font-medium text-slate-700">${r.cgst > 0 ? formatCurrency(r.cgst) : '---'}</td>
+          <td class="py-2.5 px-3 text-right font-medium text-slate-700">${r.sgst > 0 ? formatCurrency(r.sgst) : '---'}</td>
+          <td class="py-2.5 px-3">
+            <span class="inline-block px-2.5 py-1 rounded text-[11px] font-semibold ${badgeClass}">
               ${r.reason}
             </span>
           </td>
@@ -789,23 +563,28 @@
       });
     }
 
-    function exportExcelReport() {
-      if (!globalResults) return;
+    function exportResultExcel() {
+      if (!globalResults || globalResults.discrepancies.length === 0) {
+        alert("No discrepancy records to export.");
+        return;
+      }
       const wb = XLSX.utils.book_new();
 
       const exportData = globalResults.discrepancies.map(r => ({
-        'Company Name': r.company,
-        'Invoice / Voucher No': r.invoice_no,
+        'Source Sheet': r.source,
         'Date': r.date,
-        'Tax in GSTR-2B (₹)': r.tax_2b,
-        'Tax in Books (₹)': r.tax_books,
-        'Difference (₹)': r.difference,
-        'Reason / Action Required': r.reason
+        'Invoice / Voucher No': r.doc_no,
+        'Party / Legal Name': r.name,
+        'Taxable Value (₹)': r.taxable,
+        'IGST (₹)': r.igst,
+        'CGST (₹)': r.cgst,
+        'SGST (₹)': r.sgst,
+        'Reason': r.reason
       }));
 
       const ws = XLSX.utils.json_to_sheet(exportData);
-      XLSX.utils.book_append_sheet(wb, ws, 'Discrepancies');
-      XLSX.writeFile(wb, 'GST_Reconciliation_Discrepancies.xlsx');
+      XLSX.utils.book_append_sheet(wb, ws, "Unmatched_Discrepancies");
+      XLSX.writeFile(wb, "Reconciliation_Result.xlsx");
     }
   </script>
 </body>
