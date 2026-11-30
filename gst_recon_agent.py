@@ -1,11 +1,18 @@
 """
 GST Reconciliation Agent
 Exact 5-column reconciliation between 1st Excel (GSTR) and 2nd Excel (Tally/Books).
-Matches: Legal Name / Party Name, Taxable Value, IGST, CGST, SGST.
-Outputs only unmatched records with clear reasons.
+Matches:
+  1. Legal Name / Party Name (with ≥90% fuzzy match)
+  2. Taxable Value
+  3. IGST
+  4. CGST
+  5. SGST
+Sorted ascending by Taxable Value. Outputs only unmatched records with clear reasons.
 """
 
 import os
+import difflib
+import re
 import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
@@ -27,6 +34,39 @@ def clean_num(val):
     except:
         return 0.0
 
+def clean_name(s):
+    if not s:
+        return ""
+    s = str(s).lower().strip()
+    s = re.sub(r'\bpvt\.?\s*ltd\.?\b', 'private limited', s)
+    s = re.sub(r'\bltd\.?\b', 'limited', s)
+    s = re.sub(r'[^a-z0-9\s]', ' ', s)
+    return re.sub(r'\s+', ' ', s).strip()
+
+def name_similarity(n1, n2):
+    c1 = clean_name(n1)
+    c2 = clean_name(n2)
+    if c1 == c2:
+        return 1.0
+    if not c1 or not c2:
+        return 0.0
+
+    # SequenceMatcher ratio
+    ratio = difflib.SequenceMatcher(None, c1, c2).ratio()
+
+    # Token overlap ratio
+    tokens1 = set(c1.split())
+    tokens2 = set(c2.split())
+    if tokens1 and tokens2:
+        token_ratio = (2.0 * len(tokens1.intersection(tokens2))) / (len(tokens1) + len(tokens2))
+        ratio = max(ratio, token_ratio)
+
+    # Substring check
+    if (c1 in c2 or c2 in c1) and min(len(c1), len(c2)) >= 4:
+        ratio = max(ratio, 0.92)
+
+    return ratio
+
 def generate_blank_templates(dir_path="."):
     """Generates the 2 blank template files."""
     os.makedirs(dir_path, exist_ok=True)
@@ -38,7 +78,6 @@ def generate_blank_templates(dir_path="."):
     ws1.title = "GSTR_Data"
     headers1 = ["Invoice Date", "Invoice Number", "Legal Name", "Taxable Value", "IGST", "CGST", "SGST"]
     ws1.append(headers1)
-    # Style header
     header_fill = PatternFill(start_color="1E3A8A", end_color="1E3A8A", fill_type="solid")
     header_font = Font(name="Segoe UI", size=11, bold=True, color="FFFFFF")
     for col_num in range(1, len(headers1) + 1):
@@ -101,7 +140,7 @@ def parse_sheet_rows(file_path, is_sheet1=True):
             col_map.setdefault('sgst', idx)
 
     records = []
-    source_name = "1st Sheet" if is_sheet1 else "2nd Sheet"
+    source_name = "1st Sheet (GSTR)" if is_sheet1 else "2nd Sheet (Tally)"
     for r_idx, r in enumerate(all_rows[header_row_idx + 1:], start=header_row_idx + 2):
         if not any(r):
             continue
@@ -126,7 +165,6 @@ def parse_sheet_rows(file_path, is_sheet1=True):
             'date': date_val[:10] if date_val else "",
             'doc_no': doc_no,
             'name': name,
-            'name_lower': name.lower().strip(),
             'taxable': taxable,
             'igst': igst,
             'cgst': cgst,
@@ -136,14 +174,17 @@ def parse_sheet_rows(file_path, is_sheet1=True):
 
     return records
 
-def reconcile_sheets(file1_path, file2_path, tolerance=0.5):
+def reconcile_sheets(file1_path, file2_path, name_threshold=0.90, tolerance=0.5):
     """
     Reconciles 1st Sheet against 2nd Sheet following the 5-column rule:
-    Legal Name == Party Name
-    Taxable Value == Taxable Value
-    IGST == IGST
-    CGST == CGST
-    SGST == SGST
+      1. Legal Name == Party Name (with ≥90% fuzzy match)
+      2. Taxable Value == Taxable Value
+      3. IGST == IGST
+      4. CGST == CGST
+      5. SGST == SGST
+    Both sheets sorted ascending by Taxable Value.
+    Matched rows are excluded from result.
+    Only unmatched rows are returned with reasons.
     """
     s1_rows = parse_sheet_rows(file1_path, is_sheet1=True)
     s2_rows = parse_sheet_rows(file2_path, is_sheet1=False)
@@ -155,38 +196,39 @@ def reconcile_sheets(file1_path, file2_path, tolerance=0.5):
     s1_rows.sort(key=lambda x: x['taxable'])
     s2_rows.sort(key=lambda x: x['taxable'])
 
-    # 2. Step 1: Complete Match across all 5 columns
+    for r in s1_rows: r['matched'] = False
+    for r in s2_rows: r['matched'] = False
+
+    # 2. Step 1: Complete Match across all 5 columns (Name ≥ 90% AND Taxable, IGST, CGST, SGST match)
     matched_count = 0
     for r1 in s1_rows:
         for r2 in s2_rows:
             if r2['matched']:
                 continue
-            name_match = (r1['name_lower'] == r2['name_lower']) or (
-                len(r1['name_lower']) > 3 and (r1['name_lower'] in r2['name_lower'] or r2['name_lower'] in r1['name_lower'])
-            )
-            taxable_match = abs(r1['taxable'] - r2['taxable']) <= tolerance
-            igst_match = abs(r1['igst'] - r2['igst']) <= tolerance
-            cgst_match = abs(r1['cgst'] - r2['cgst']) <= tolerance
-            sgst_match = abs(r1['sgst'] - r2['sgst']) <= tolerance
+            sim = name_similarity(r1['name'], r2['name'])
+            if sim >= name_threshold:
+                taxable_match = abs(r1['taxable'] - r2['taxable']) <= tolerance
+                igst_match = abs(r1['igst'] - r2['igst']) <= tolerance
+                cgst_match = abs(r1['cgst'] - r2['cgst']) <= tolerance
+                sgst_match = abs(r1['sgst'] - r2['sgst']) <= tolerance
 
-            if name_match and taxable_match and igst_match and cgst_match and sgst_match:
-                r1['matched'] = True
-                r2['matched'] = True
-                matched_count += 1
-                break
+                if taxable_match and igst_match and cgst_match and sgst_match:
+                    r1['matched'] = True
+                    r2['matched'] = True
+                    matched_count += 1
+                    break
 
     # 3. Collect Unmatched records with crisp reasons
     unmatched_results = []
 
-    # Evaluate unmatched in 1st sheet
+    # Evaluate unmatched in 1st sheet against 2nd sheet
     for r1 in s1_rows:
         if r1['matched']:
             continue
-        # Check if party name exists in 2nd sheet
-        cand_in_s2 = [r2 for r2 in s2_rows if (r1['name_lower'] == r2['name_lower'] or (len(r1['name_lower']) > 3 and (r1['name_lower'] in r2['name_lower'] or r2['name_lower'] in r1['name_lower'])))]
-        if cand_in_s2:
-            s2_cand = cand_in_s2[0]
-            reason = f"Party name matched in 2nd sheet, but Taxable Value/Tax mismatch (2nd sheet has Taxable: ₹{s2_cand['taxable']}, IGST: ₹{s2_cand['igst']}, CGST: ₹{s2_cand['cgst']}, SGST: ₹{s2_cand['sgst']})"
+        cands = [r2 for r2 in s2_rows if name_similarity(r1['name'], r2['name']) >= name_threshold]
+        if cands:
+            cand = cands[0]
+            reason = f"Party name matched (≥90%), but Taxable Value/Tax mismatch (2nd Sheet has Taxable: ₹{cand['taxable']}, IGST: ₹{cand['igst']}, CGST: ₹{cand['cgst']}, SGST: ₹{cand['sgst']})"
         else:
             reason = "This is not in 2nd sheet"
 
@@ -202,14 +244,14 @@ def reconcile_sheets(file1_path, file2_path, tolerance=0.5):
             'Reason': reason
         })
 
-    # Evaluate unmatched in 2nd sheet
+    # Evaluate unmatched in 2nd sheet against 1st sheet
     for r2 in s2_rows:
         if r2['matched']:
             continue
-        cand_in_s1 = [r1 for r1 in s1_rows if (r2['name_lower'] == r1['name_lower'] or (len(r2['name_lower']) > 3 and (r2['name_lower'] in r1['name_lower'] or r1['name_lower'] in r2['name_lower'])))]
-        if cand_in_s1:
-            s1_cand = cand_in_s1[0]
-            reason = f"Party name matched in 1st sheet, but Taxable Value/Tax mismatch (1st sheet has Taxable: ₹{s1_cand['taxable']}, IGST: ₹{s1_cand['igst']}, CGST: ₹{s1_cand['cgst']}, SGST: ₹{s1_cand['sgst']})"
+        cands = [r1 for r1 in s1_rows if name_similarity(r2['name'], r1['name']) >= name_threshold]
+        if cands:
+            cand = cands[0]
+            reason = f"Party name matched (≥90%), but Taxable Value/Tax mismatch (1st Sheet has Taxable: ₹{cand['taxable']}, IGST: ₹{cand['igst']}, CGST: ₹{cand['cgst']}, SGST: ₹{cand['sgst']})"
         else:
             reason = "This is not in 1st sheet"
 
@@ -244,7 +286,6 @@ def export_result_excel(results, output_path="Reconciliation_Result.xlsx"):
     ]
     ws.append(headers)
 
-    # Style Header
     header_fill = PatternFill(start_color="1E293B", end_color="1E293B", fill_type="solid")
     header_font = Font(name="Segoe UI", size=10, bold=True, color="FFFFFF")
     for col_idx in range(1, len(headers) + 1):
@@ -283,8 +324,7 @@ def export_result_excel(results, output_path="Reconciliation_Result.xlsx"):
             elif col_idx in [1, 2, 3]:
                 cell.alignment = Alignment(horizontal="center")
 
-    # Column widths
-    col_widths = [16, 12, 22, 28, 16, 14, 14, 14, 45]
+    col_widths = [16, 12, 22, 28, 16, 14, 14, 14, 50]
     for i, w in enumerate(col_widths, start=1):
         ws.column_dimensions[get_column_letter(i)].width = w
 
